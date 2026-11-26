@@ -22,16 +22,18 @@ function categoryOptions(type, selected) {
     `<option value="${c.id}"${c.id === selected ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
 }
 
-function budgetBar(catId, spent, budget) {
+function budgetBar(catId, spent, budget, opts = {}) {
   const ratio = budget > 0 ? spent / budget : 0;
   const cls = ratio > 1 ? 'over' : ratio >= 0.8 ? 'warn' : '';
   const pct = Math.round(ratio * 100);
   const remaining = budget - spent;
+  const headRight = opts.headRight ?? `<span class="spent${ratio > 1 ? ' over' : ''}">${yen(spent)} / ${yen(budget)}</span>`;
+  const footLeft = opts.showSpentInFoot ? `${pct}% 使用 · ${yen(spent)} / ${yen(budget)}` : `${pct}% 使用`;
   return `<div class="budget-row">
     <div class="row-head"><b><span class="cat-dot" style="background:${categoryById('expense', catId).color}"></span>${esc(categoryById('expense', catId).name)}</b>
-    <span class="spent${ratio > 1 ? ' over' : ''}">${yen(spent)} / ${yen(budget)}</span></div>
+    ${headRight}</div>
     <div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(100, pct)}%"></div></div>
-    <div class="row-foot"><span>${pct}% 使用</span><span>${remaining >= 0 ? `あと ${yen(remaining)}` : `${yen(-remaining)} オーバー`}</span></div>
+    <div class="row-foot"><span>${footLeft}</span><span>${remaining >= 0 ? `あと ${yen(remaining)}` : `${yen(-remaining)} オーバー`}</span></div>
   </div>`;
 }
 
@@ -300,11 +302,8 @@ export function renderBudget(ym) {
       ${CATEGORIES.expense.map((c) => {
         const used = spent.get(c.id) ?? 0;
         const budget = state.budgets[c.id] ?? 0;
-        return `<div class="budget-row">
-          <div class="row-head"><b><span class="cat-dot" style="background:${c.color}"></span>${esc(c.name)}</b>
-          <span><label style="font-weight:400;color:var(--ink-soft);font-size:0.85rem">予算 <input type="number" min="0" step="1000" value="${budget}" data-budget="${c.id}" style="width:7.5em;padding:4px 7px;border:1px solid var(--line);border-radius:7px;font:inherit;text-align:right"> 円</label></span></div>
-          ${budgetBar(c.id, used, budget)}
-        </div>`;
+        const headRight = `<span><label style="font-weight:400;color:var(--ink-soft);font-size:0.85rem">予算 <input type="number" min="0" step="1000" value="${budget}" data-budget="${c.id}" style="width:7.5em;padding:4px 7px;border:1px solid var(--line);border-radius:7px;font:inherit;text-align:right"> 円</label></span>`;
+        return budgetBar(c.id, used, budget, { headRight, showSpentInFoot: true });
       }).join('')}
       <p class="empty-note" style="margin-bottom:0">金額を変えると自動で保存されます。予算 0 円のカテゴリは「予算なし」として扱います。</p>
     </div>`;

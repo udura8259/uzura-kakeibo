@@ -71,7 +71,8 @@ export function drawMonthlyBars(canvas, months, incomes, expenses) {
   const top = 18;
   const bottom = height - 30;
   const plotHeight = bottom - top;
-  const groupWidth = width / months.length;
+  const left = 64;
+  const groupWidth = (width - left - 8) / months.length;
   const barWidth = Math.min(30, groupWidth / 3.4);
 
   // Grid lines.
@@ -80,18 +81,18 @@ export function drawMonthlyBars(canvas, months, incomes, expenses) {
   for (let i = 0; i <= 4; i += 1) {
     const y = top + (plotHeight * i) / 4;
     ctx.beginPath();
-    ctx.moveTo(8, y);
+    ctx.moveTo(left, y);
     ctx.lineTo(width - 8, y);
     ctx.stroke();
     const value = Math.round((maxValue * (4 - i)) / 4);
     ctx.fillStyle = '#7a6a58';
     ctx.font = '11px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`¥${value.toLocaleString('ja-JP')}`, 10, y - 4);
+    ctx.fillText(`¥${value.toLocaleString('ja-JP')}`, 8, y + 4);
   }
 
   months.forEach((ym, i) => {
-    const cx = groupWidth * i + groupWidth / 2;
+    const cx = left + groupWidth * i + groupWidth / 2;
     const incomeHeight = (incomes[i] / maxValue) * plotHeight;
     const expenseHeight = (expenses[i] / maxValue) * plotHeight;
     ctx.fillStyle = '#4f9d69';
